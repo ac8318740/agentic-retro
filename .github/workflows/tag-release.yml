@@ -51,18 +51,11 @@ jobs:
       - run: npm test
 
       - name: Stage npm release
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        # npm trusts tag-release.yml for staging only, with no environment.
         run: |
           set -euo pipefail
           name="$(node -p "require('./package.json').name")"
           version="$(node -p "require('./package.json').version")"
-          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
-            echo "::error::NPM_TOKEN is not set."
-            echo "Add an npm automation token as the NPM_TOKEN"
-            echo "repository secret."
-            exit 1
-          fi
           if npm view "${name}@${version}" version >/dev/null 2>&1; then
             echo "npm: ${name}@${version} already published, nothing to stage."
             exit 0
